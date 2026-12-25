@@ -60,7 +60,13 @@ var sso = {
 (function() {
     var asliUrl = window.url;
     window.url = function(id) {
-        if (location.search === '?logout') { sso.hapus(); auth.db.del('auth_session'); history.replaceState(null, '', '?beranda/beranda/1'); }
+        var keluar = /^\?logout(?:=([a-z0-9-]+))?$/.exec(location.search);
+        if (keluar) {
+            sso.hapus(); auth.db.del('auth_session');
+            // kembali hanya ke alamat slug terdaftar
+            if (keluar[1] && Object.prototype.hasOwnProperty.call(appSso.klien, keluar[1])) { location.replace(appSso.klien[keluar[1]].url + '?beranda/beranda/1'); return; }
+            history.replaceState(null, '', '?beranda/beranda/1');
+        }
         if (location.search === '?beranda/beranda/1') { sso.hapus(); } // batal masuk ke aplikasi
         if (sso.proses()) { return; }
         return asliUrl(id);
