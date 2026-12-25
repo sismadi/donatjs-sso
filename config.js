@@ -13,7 +13,7 @@ var appInfo = {
 
 var appAkses = {
   "tb": "pengguna", "email": "email", "peran": "peran", "bawaan": "pengguna", "admin": "admin",
-  "akunDemo": [{"peran": "admin", "nama": "Admin Utama", "email": "admin@contoh.id", "password": "demo1234"}, {"peran": "operator", "nama": "Toni Operator", "email": "operator@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Budi Santoso", "email": "mahasiswa@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Rina Wijaya", "email": "dosen@contoh.id", "password": "demo1234"}],
+  "akunDemo": [{"peran": "admin", "nama": "Admin Utama", "email": "admin@contoh.id", "password": "demo1234"}, {"peran": "operator", "nama": "Toni Operator", "email": "operator@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Budi Santoso", "email": "mahasiswa@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Rina Wijaya", "email": "dosen@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Petugas Toko", "email": "petugas@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Toko Makmur", "email": "pelanggan@contoh.id", "password": "demo1234"}],
   "bebas": ["beranda/beranda"],
   "aturan": {
     "admin": {"menu": "*"},
@@ -75,9 +75,12 @@ var profilPublik = {
   "rincian": {}
 };
 
-// SSO: hanya aplikasi di daftar klien yang bisa meminta token
+// SSO: slug terdaftar -> aplikasi. Alamat login: ?auth/login/<slug>. app = kode di tabel aplikasi.
 var appSso = {
-  "klien": {"LMS": "https://akademi.donat.id/"},
+  "klien": {
+    "akademi": {"app": "LMS", "url": "https://akademi.donat.id/"},
+    "niaga": {"app": "NIAGA", "url": "https://niaga.donat.id/"}
+  },
   "tunggu": 600000,
   "umur": 60000
 };

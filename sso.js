@@ -19,12 +19,16 @@ var sso = {
         b.forEach(function(x) { s += String.fromCharCode(x); });
         return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     },
+    // klien terdaftar menurut kode aplikasi
+    klien: function(kode) {
+        return Object.keys(appSso.klien).map(function(s) { return appSso.klien[s]; }).filter(function(k) { return k.app === kode; })[0] || null;
+    },
     // true = permintaan sudah ditangani (dialihkan atau ditolak)
     proses: function() {
         var m = sso.ambil(); if (!m) { return false; }
         if (Date.now() - m.at > appSso.tunggu) { sso.hapus(); return false; }
         if (!auth.session()) { return false; }
-        var orang = auth.akun(), tujuan = appSso.klien[m.app];
+        var orang = auth.akun(), klien = sso.klien(m.app), tujuan = klien && klien.url;
         var app = ui.baris('aplikasi').filter(function(a) { return a.kode === m.app; })[0];
         sso.hapus();
         if (!tujuan || !sso.boleh(app, orang) || orang.status === 'Nonaktif') {
@@ -45,7 +49,7 @@ var sso = {
         var e = ui.esc, orang = auth.akun();
         var rows = ui.baris('aplikasi').filter(function(a) { return sso.boleh(a, orang); });
         var kartu = function(a) {
-            var url = appSso.klien[a.kode] ? appSso.klien[a.kode] + '?auth/login/1' : String(a.url || '');
+            var k = sso.klien(a.kode), url = k ? k.url + '?auth/login/1' : String(a.url || '');
             var tombol = ui.urlAman(url) ? '<a class="' + css.button + '" href="' + e(url) + '">Buka</a>' : '';
             return ui.kartu('database', e(a.nama), '<p>' + e(a.uraian || '') + '</p><div class="aksi-bar">' + tombol + '</div>', { kelas: 'tetap' });
         };
@@ -57,8 +61,29 @@ var sso = {
     var asliUrl = window.url;
     window.url = function(id) {
         if (location.search === '?logout') { sso.hapus(); auth.db.del('auth_session'); history.replaceState(null, '', '?beranda/beranda/1'); }
+        if (location.search === '?beranda/beranda/1') { sso.hapus(); } // batal masuk ke aplikasi
         if (sso.proses()) { return; }
         return asliUrl(id);
+    };
+
+    // ?auth/login/<slug> = permintaan masuk dari aplikasi; ?auth/login/1 = masuk portal biasa
+    var formMasuk = auth.controller.login;
+    auth.controller.login = function(param) {
+        if (!param || param === '1') { return formMasuk(); }
+        var klien = Object.prototype.hasOwnProperty.call(appSso.klien, param) ? appSso.klien[param] : null;
+        if (!klien) { auth.shell('Aplikasi tidak terdaftar', 'Slug "' + ui.esc(param) + '" tidak ada di daftar SSO.', ''); return; }
+        var h = /^#state=([a-f0-9]{32})$/.exec(location.hash), m = sso.ambil();
+        if (h) {
+            m = { app: klien.app, state: h[1], at: Date.now() };
+            try { sessionStorage.setItem(sso.KUNCI, JSON.stringify(m)); } catch (e) {}
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+        // dibuka langsung (tanpa state): mulai dari aplikasinya, yang akan kembali ke sini membawa state
+        if (!m || m.app !== klien.app) { location.replace(klien.url + '?auth/login/1'); return; }
+        if (sso.proses()) { return; }
+        formMasuk();
+        var sub = document.querySelector('.au-sub'), a = ui.baris('aplikasi').filter(function(x) { return x.kode === klien.app; })[0];
+        if (sub && a) { sub.textContent = 'Masuk untuk melanjutkan ke ' + a.nama + '.'; }
     };
     var asliKartu = crud.kartu;
     crud.kartu = function(c) { return c.kartu.portal ? sso.portal(c) : asliKartu.call(crud, c); };
