@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<!-- Alamat pendek: ?login dibuka sebagai dashboard. Harus sebelum skrip kit (defer). -->
+<script>if (location.search === "?login") history.replaceState(null, "", "?beranda/dashboard/1" + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <meta name="description" content="Portal SSO: satu akun untuk semua aplikasi lembaga.">
 <title>DonatJS SSO</title>
