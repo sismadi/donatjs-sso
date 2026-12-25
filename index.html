@@ -2,8 +2,16 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<!-- Alamat pendek: ?login dibuka sebagai dashboard. Harus sebelum skrip kit (defer). -->
-<script>if (location.search === "?login") history.replaceState(null, "", "?beranda/dashboard/1" + location.hash);</script>
+<!-- Alamat pendek ?login, sekaligus pintu permintaan SSO. Harus sebelum skrip kit (defer). -->
+<script>(function () {
+  var q = new URLSearchParams(location.search);
+  if (!q.has("login")) return;
+  // permintaan dari aplikasi: ?login&app=KODE&state=acak
+  if (q.get("app") && /^[a-f0-9]{32}$/.test(q.get("state") || "")) {
+    try { sessionStorage.setItem("sso.minta", JSON.stringify({ app: q.get("app"), state: q.get("state"), at: Date.now() })); } catch (e) {}
+  }
+  history.replaceState(null, "", "?beranda/dashboard/1");
+})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <meta name="description" content="Portal SSO: satu akun untuk semua aplikasi lembaga.">
 <title>DonatJS SSO</title>
@@ -58,8 +66,8 @@
 <script src="https://kit.donat.id/donat/donat.js?v=2026-12-20a" defer></script>
 <!-- Data aplikasi: sso.data.js = skema dan isi tabel; config.js = identitas, akses, halaman, menu -->
 <script src="https://kit.donat.id/dataset.js?v=2026-12-20a" defer></script>
-<script src="sso.data.js?v=2026-12-25a" defer></script>
-<script src="config.js?v=2026-12-25a" defer></script>
+<script src="sso.data.js?v=2026-12-25b" defer></script>
+<script src="config.js?v=2026-12-25b" defer></script>
 <script src="https://kit.donat.id/svg/svg.data.js?v=2026-12-20a" defer></script>
 <!-- Router dan ikon -->
 <script src="https://kit.donat.id/script.js?v=2026-12-24g" defer></script>
@@ -83,6 +91,8 @@
 <script src="https://kit.donat.id/lms.js?v=2026-12-24e" defer></script>
 <!-- Menu sidebar -->
 <script src="https://kit.donat.id/menu.js?v=2026-12-21b" defer></script>
+<!-- SSO: setelah auth.js -->
+<script src="sso.js?v=2026-12-25b" defer></script>
 <!-- Aksen warna dan latar gen.js: komponen bersama kit (skrip biasa); hapus baris ini untuk kembali polos, atau buka dengan ?polos -->
 <script src="https://kit.donat.id/aksen.js?v=2026-12-21b" defer></script>
 </body>

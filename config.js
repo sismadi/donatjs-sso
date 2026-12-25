@@ -13,7 +13,7 @@ var appInfo = {
 
 var appAkses = {
   "tb": "pengguna", "email": "email", "peran": "peran", "bawaan": "pengguna", "admin": "admin",
-  "akunDemo": [{"peran": "admin", "nama": "Admin Utama", "email": "admin@contoh.id", "password": "demo1234"}, {"peran": "operator", "nama": "Rina Wijaya", "email": "operator@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Budi Santoso", "email": "pengguna@contoh.id", "password": "demo1234"}],
+  "akunDemo": [{"peran": "admin", "nama": "Admin Utama", "email": "admin@contoh.id", "password": "demo1234"}, {"peran": "operator", "nama": "Toni Operator", "email": "operator@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Budi Santoso", "email": "mahasiswa@contoh.id", "password": "demo1234"}, {"peran": "pengguna", "nama": "Rina Wijaya", "email": "dosen@contoh.id", "password": "demo1234"}],
   "bebas": ["beranda/beranda"],
   "aturan": {
     "admin": {"menu": "*"},
@@ -75,12 +75,16 @@ var profilPublik = {
   "rincian": {}
 };
 
-// dikosongkan: aplikasi ini tidak memakai alur belajar
-var appLms = {};
+// SSO: hanya aplikasi di daftar klien yang bisa meminta token
+var appSso = {
+  "klien": {"LMS": "https://akademi.donat.id/"},
+  "tunggu": 600000,
+  "umur": 60000
+};
 
 var appModul = {
   "m_portal": {"tb": "aplikasi", "judul": "Portal Aplikasi", "sub": "Buka aplikasi lembaga", "cols": ["nama", "kategori", "url", "uraian"],
-    "kartu": {"berkas": "url", "teks": "uraian", "kelompok": "kategori", "kelola": ["admin"]}},
+    "kartu": {"berkas": "url", "teks": "uraian", "kelompok": "kategori", "kelola": [], "portal": true}},
   "m_aplikasi": {"tb": "aplikasi", "judul": "Aplikasi", "sub": "Daftar aplikasi yang terhubung", "cols": ["kode", "nama", "kategori", "pengguna_id", "#n_akses", "status"]},
   "m_akses": {"tb": "akses", "judul": "Hak Akses", "sub": "Siapa boleh membuka aplikasi apa", "cols": ["pengguna_id", "aplikasi_id", "tgl", "sampai", "status"], "alur": ["Diajukan", "Aktif"]},
   "m_log": {"tb": "log", "judul": "Riwayat Masuk", "sub": "Contoh catatan masuk aplikasi", "cols": ["tgl", "jam", "pengguna_id", "aplikasi_id", "hasil"]},
